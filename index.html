@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>힐튼 포인트 숙박 계산기 | Local FullFillment (LFF)</title>
+<meta name="description" content="힐튼 포인트 숙박이 현금 결제보다 얼마나 이득인지 바로 계산한다. 5박 4+1 무료, 10박·14박 장기 숙박, 실시간 환율, 7개 통화, 내 보유 포인트 역산, 몰디브 리조트 비교함까지.">
+<meta name="theme-color" content="#EAE2D0">
+<meta property="og:title" content="힐튼 포인트 숙박 계산기 | Local FullFillment (LFF)">
+<meta property="og:description" content="1박 포인트와 현금 요금만 넣으면 내 포인트 취득 단가로 환산한 순 절감액을 바로 보여준다. 5박 4+1 자동 반영, 14박 장기 숙박, 보유 포인트 부족분 계산, 리조트 비교함까지.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231E1A16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23EAE2D0' stroke-width='1.4'/%3E%3Cpath d='M16 3v6M16 23v6M3 16h6M23 16h6' stroke='%23EAE2D0' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#EAE2D0;
+    --paper-2:#F2ECE0;
+    --paper-3:#F9F5EC;
+    --ink:#1E1A16;
+    --ink-2:#5B5348;
+    --ink-3:#8A8175;
+    --line:rgba(30,26,22,.16);
+    --line-2:rgba(30,26,22,.09);
+    --blue:#2B4A6F;
+    --blue-soft:rgba(43,74,111,.12);
+    --good:#2C6349;
+    --good-bg:rgba(44,99,73,.10);
+    --warn:#9C3D2A;
+    --warn-bg:rgba(156,61,42,.10);
+    --radius:4px;
+    --shadow:0 1px 2px rgba(30,26,22,.05), 0 8px 24px -18px rgba(30,26,22,.35);
+    --font:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(30,26,22,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,26,22,.05) 1px, transparent 1px);
+    background-size:24px 24px;
+    background-position:-1px -1px;
+  }
+  .wrap{position:relative;z-index:1;width:100%;max-width:760px;margin:0 auto;padding:0 18px 56px}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ── header ─────────────────────────────── */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 26px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px}
+  .brand .mark{width:34px;height:34px;flex:0 0 auto;color:var(--ink);opacity:.9}
+  .brand-text{display:flex;flex-direction:column;line-height:1.25}
+  .brand-text b{font-size:13px;letter-spacing:.10em;text-transform:uppercase;font-weight:700}
+  .brand-text em{font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+  .ghost-link{
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;
+    font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.28);
+  }
+  .ghost-link:active{background:rgba(255,255,255,.5)}
+
+  /* ── hero ───────────────────────────────── */
+  .hero{padding:6px 0 26px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--ink-3)}
+  h1{margin:0;font-size:clamp(25px,7.2vw,38px);line-height:1.24;letter-spacing:-.025em;font-weight:700}
+  h1 .soft{color:var(--ink-3)}
+  .lede{margin:14px 0 0;font-size:14.5px;color:var(--ink-2);max-width:34em}
+  .lede b{color:var(--ink);font-weight:700}
+
+  /* ── presets ────────────────────────────── */
+  .presets{margin:22px 0 0;padding:16px 16px 14px;background:rgba(255,255,255,.32);border:1px solid var(--line-2);border-radius:var(--radius)}
+  .presets-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+  .presets-head h2{margin:0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:650}
+  .presets-head span{font-size:11px;color:var(--ink-3)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;
+    min-height:44px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;
+    background:var(--paper-3);color:var(--ink);font-family:inherit;font-size:13px;line-height:1.2;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .chip .p{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+  .chip:hover{border-color:rgba(30,26,22,.34)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+  .chip[aria-pressed="true"] .p{color:rgba(242,236,224,.7)}
+  .presets .note{margin:11px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+  /* ── card ───────────────────────────────── */
+  .card{
+    position:relative;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 18px;
+  }
+  .card::before,.card::after{content:"";position:absolute;width:13px;height:13px;pointer-events:none;opacity:.55}
+  .card::before{top:-1px;left:-1px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+  .card::after{bottom:-1px;right:-1px;border-bottom:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+  .card-head .no{font-size:10.5px;letter-spacing:.16em;color:var(--ink-3)}
+  .card-head h2{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.01em}
+  .card-body{padding:16px}
+
+  .field + .field{margin-top:22px;padding-top:22px;border-top:1px solid var(--line-2)}
+  .label-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+  label.lbl,.lbl{font-size:12.5px;font-weight:650;color:var(--ink);letter-spacing:.01em}
+  .hint{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+
+  /* segmented */
+  .segmented{display:flex;gap:6px;padding:4px;background:rgba(30,26,22,.055);border-radius:999px}
+  .segmented button{
+    flex:1 1 0;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);
+    font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0 8px;
+  }
+  .segmented button[aria-pressed="true"]{background:var(--paper-3);color:var(--ink);box-shadow:0 1px 2px rgba(30,26,22,.12)}
+
+  /* currency chips */
+  .cur-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .cur{
+    min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;
+    font-family:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  }
+  .cur b{font-weight:700;color:var(--ink)}
+  .cur[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+  .cur[aria-pressed="true"] b{color:var(--paper-2)}
+
+  /* inputs */
+  .input-shell{position:relative;display:flex;align-items:center}
+  input[type="text"],input[type="number"]{
+    width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--paper-3);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;
+    font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  }
+  input::placeholder{font-weight:400;color:var(--ink-3);opacity:.75}
+  input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{
+    outline:2px solid var(--blue);outline-offset:2px;
+  }
+  .suffix{position:absolute;right:14px;font-size:13px;color:var(--ink-3);pointer-events:none;font-weight:500}
+  input.has-suffix{padding-right:52px}
+  .under-input{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:11.5px;color:var(--ink-3)}
+
+  /* nights stepper */
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{
+    width:52px;height:52px;flex:0 0 auto;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--paper-3);color:var(--ink);font-size:19px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .stepper button:disabled{opacity:.35;cursor:default}
+  .stepper input{text-align:center;font-size:19px;padding:12px 6px;max-width:120px}
+  .stepper .unit{font-size:12.5px;color:var(--ink-2);flex:0 0 auto}
+
+  /* checkbox */
+  .check{display:flex;align-items:flex-start;gap:11px;margin-top:14px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--radius);background:rgba(255,255,255,.3)}
+  .check input[type="checkbox"]{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:0 0 auto}
+  .check label{flex:1;min-height:44px;display:flex;flex-direction:column;justify-content:center;font-size:12.5px;font-weight:600;line-height:1.4;cursor:pointer}
+  .check .hint{display:block;font-weight:400;margin-top:2px}
+
+  /* quick cost */
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .quick button{
+    min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;
+    font-family:inherit;font-size:12px;color:var(--ink-2);cursor:pointer;
+  }
+  .quick button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper-2)}
+
+  /* fx strip */
+  .fx{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
+  .fx-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2)}
+  .dot-live{width:6px;height:6px;border-radius:50%;background:var(--good);display:inline-block}
+  .dot-fallback{width:6px;height:6px;border-radius:50%;background:var(--ink-3);display:inline-block}
+  .fx-rates{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:9px}
+  .fx-rates span{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .fx-rates b{color:var(--ink-2);font-weight:600}
+  details.fx-edit{margin-top:10px}
+  details.fx-edit > summary{
+    list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;color:var(--ink-2);min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;
+  }
+  details.fx-edit > summary::-webkit-details-marker{display:none}
+  details.fx-edit > summary::after{content:"＋";font-size:11px;color:var(--ink-3)}
+  details.fx-edit[open] > summary::after{content:"－"}
+  .rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+  .rate-row{display:flex;flex-direction:column;gap:4px}
+  .rate-row span{font-size:11px;color:var(--ink-3)}
+  .rate-row input{min-height:44px;font-size:15px;font-weight:600}
+  .mini-btn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;
+    border:1px solid var(--line);border-radius:999px;background:transparent;
+    font-family:inherit;font-size:11.5px;color:var(--ink-2);cursor:pointer;
+  }
+  .mini-btn:active{background:rgba(30,26,22,.07)}
+  .fx-reset{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;background:none;border:0;padding:0;
+    font-family:inherit;font-size:11.5px;color:var(--blue);text-decoration:underline;cursor:pointer}
+
+  /* ── result ─────────────────────────────── */
+  .result-card{background:var(--paper-2);border:1px solid var(--ink);box-shadow:0 1px 2px rgba(30,26,22,.06),0 18px 40px -30px rgba(30,26,22,.5)}
+  .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+  .result-head h2{margin:0;font-size:13.5px;font-weight:700}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+    font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;
+  }
+  .badge .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .badge.good{color:var(--good);background:var(--good-bg)}
+  .badge.even{color:var(--ink-2);background:rgba(30,26,22,.07)}
+  .badge.warn{color:var(--warn);background:var(--warn-bg)}
+  .result-body{padding:18px 16px 16px}
+  .big-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+  .big{font-size:clamp(28px,8.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:0;font-variant-numeric:tabular-nums}
+  .big.neg{color:var(--warn)}
+  .result-sub{margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .result-sub b{font-weight:650;color:var(--ink)}
+
+  .bars{margin:20px 0 0;display:flex;flex-direction:column;gap:12px}
+  .bar-row .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+  .bar-head span{font-size:11.5px;color:var(--ink-2);font-weight:600}
+  .bar-head b{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .bar{height:12px;border-radius:2px;background:rgba(30,26,22,.08);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+  .bar.pts i{background:var(--blue)}
+  .bar-note{font-size:11px;color:var(--ink-3);margin:6px 0 0}
+  .fine{font-size:10.5px;color:var(--ink-3);line-height:1.6;margin:12px 0 0}
+
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:20px 0 0;background:var(--line-2);border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden}
+  .metric{background:var(--paper-3);padding:11px 12px}
+  .metric dt{font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);margin:0 0 3px}
+  .metric dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .metric dd small{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:0;margin-top:2px}
+
+  .result-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;
+    border:0;border-radius:var(--radius);background:var(--ink);color:var(--paper-2);
+    font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;cursor:pointer;
+  }
+  .btn-primary:active{background:#000}
+  .result-foot .hint{flex:1 1 150px}
+
+  /* empty state */
+  .empty{padding:22px 16px}
+  .empty h3{margin:0 0 6px;font-size:14px;font-weight:700}
+  .empty p{margin:0;font-size:12.5px;color:var(--ink-2)}
+  .empty ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .empty li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+  .empty li .mark-ic{
+    width:18px;height:18px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-3);background:var(--paper-3);
+  }
+  .empty li.done .mark-ic{background:var(--good);border-color:var(--good);color:#fff}
+  .empty li.done{color:var(--ink-3)}
+  .empty li b{color:var(--ink);font-weight:650}
+  .preview{margin:16px 0 0;padding:11px 13px;border:1px dashed var(--line);border-radius:var(--radius);font-size:12px;color:var(--ink-2);background:rgba(255,255,255,.32)}
+  .preview b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* ── brand / about ──────────────────────── */
+  .about{margin:30px 0 0;padding:22px 18px;background:var(--ink);color:var(--paper-2);border-radius:var(--radius)}
+  .about .kicker{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(242,236,224,.55);margin:0 0 10px}
+  .about h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .about p{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:rgba(242,236,224,.78)}
+  .about .cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;margin-top:16px;
+    background:var(--paper-2);color:var(--ink);border-radius:var(--radius);text-decoration:none;
+    font-size:13px;font-weight:700;letter-spacing:.01em;
+  }
+  .about .cta svg{width:14px;height:14px}
+  footer.site{margin:26px 0 0;font-size:11px;line-height:1.7;color:var(--ink-3)}
+  footer.site a{color:var(--ink-3)}
+  footer.site p{margin:0 0 4px}
+
+  /* toast */
+  #toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:var(--ink);color:var(--paper-2);font-size:12.5px;padding:11px 16px;border-radius:999px;
+    box-shadow:0 10px 30px -12px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+    z-index:20;max-width:calc(100% - 36px);text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── nights quick ───────────────────────── */
+  .nightquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .nightquick button{
+    min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;
+    font-family:inherit;font-size:12px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+  }
+  .nightquick button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper-2)}
+  .night-gap{margin:9px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+  .night-gap b{color:var(--ink-2);font-weight:650}
+
+  /* ── plain text input ───────────────────── */
+  input[type="text"].plain{font-size:15px;font-weight:600;min-height:50px}
+  .field-note{margin:7px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5}
+
+  /* ── owned-points simulator ─────────────── */
+  .sim{margin:20px 0 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--blue-soft)}
+  .sim-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:11px}
+  .sim-head b{font-size:12px;letter-spacing:.02em}
+  .sim-head span{font-size:10.5px;color:var(--ink-3)}
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0}
+  .sim-grid div{min-width:0}
+  .sim-grid dt{font-size:10.5px;color:var(--ink-3);margin:0 0 2px}
+  .sim-grid dd{margin:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .sim-grid .wide{grid-column:1 / -1;padding-top:10px;border-top:1px solid var(--line-2)}
+  .sim-grid .wide dd{font-size:19px;color:var(--blue)}
+  .sim-note{margin:9px 0 0;font-size:11px;color:var(--ink-2);line-height:1.6}
+  .sim-note b{font-weight:650}
+
+  /* ── comparison board ───────────────────── */
+  .card-head .count{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .cmp-headrow{display:none}
+  .cmp-row{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;
+    padding:13px 48px 13px 13px;border:1px solid var(--line-2);border-radius:var(--radius);
+    background:rgba(255,255,255,.34);
+  }
+  .cmp-row + .cmp-row{margin-top:8px}
+  .cmp-row.best{border-color:var(--ink);background:rgba(255,255,255,.6)}
+  .cmp-name{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+  .cmp-name b{font-size:13.5px;font-weight:700;letter-spacing:.01em}
+  .cmp-name em{font-style:normal;font-size:11px;color:var(--ink-3)}
+  .cmp-best{
+    display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;
+    background:var(--ink);color:var(--paper-2);font-size:9.5px;font-weight:700;letter-spacing:.13em;
+  }
+  .cmp-k{display:block;font-size:10px;color:var(--ink-3);margin-bottom:1px;letter-spacing:.02em}
+  .cmp-cell b{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+  .cmp-cell .sub{display:block;font-size:10.5px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
+  .cmp-del{
+    position:absolute;top:8px;right:8px;width:38px;height:38px;border:1px solid var(--line-2);border-radius:50%;
+    background:transparent;color:var(--ink-3);font-size:15px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;font-family:inherit;
+  }
+  .cmp-del:active{background:rgba(30,26,22,.07)}
+  .cmp-empty{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:var(--radius);font-size:12px;color:var(--ink-3);line-height:1.65;background:rgba(255,255,255,.24)}
+  .cmp-empty b{color:var(--ink-2);font-weight:650}
+  .positive{color:var(--good)}
+  .negative{color:var(--warn)}
+  .mini-btn:disabled{opacity:.4;cursor:default}
+
+  /* ── archive cards ──────────────────────── */
+  .archive{margin:28px 0 0}
+  .archive .kicker{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+  .archive h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .archive .archive-lede{margin:7px 0 0;font-size:12px;color:var(--ink-2);line-height:1.6}
+  .archive-grid{display:grid;gap:10px;margin-top:14px}
+  .arc{
+    position:relative;display:flex;flex-direction:column;gap:3px;min-height:104px;padding:15px 16px;
+    border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.34);
+    color:var(--ink);text-decoration:none;
+  }
+  .arc::before{content:"";position:absolute;top:-1px;left:-1px;width:11px;height:11px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink);opacity:.55}
+  .arc-k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+  .arc b{font-size:14.5px;font-weight:700}
+  .arc-d{font-size:12px;color:var(--ink-2);line-height:1.5}
+  .arc-go{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:11.5px;color:var(--blue);word-break:break-all}
+  .arc-go svg{width:12px;height:12px;flex:0 0 auto}
+  .arc:active{background:rgba(255,255,255,.62)}
+  .btn-secondary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;
+    border:1px solid var(--ink);border-radius:var(--radius);background:transparent;color:var(--ink);
+    font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.01em;cursor:pointer;
+  }
+  .btn-secondary:active{background:rgba(30,26,22,.07)}
+
+  @media (min-width:620px){
+    .archive-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:760px){
+    .cmp-headrow{
+      display:grid;grid-template-columns:1.9fr .7fr 1fr 1fr 1fr 1fr .85fr 38px;gap:8px;
+      padding:0 13px 7px;font-size:10.5px;color:var(--ink-3);letter-spacing:.04em;
+    }
+    .cmp-row{grid-template-columns:1.9fr .7fr 1fr 1fr 1fr 1fr .85fr 38px;align-items:center;padding:12px 13px;gap:8px}
+    .cmp-name{grid-column:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+    .cmp-name em{display:none}
+    .cmp-k{display:none}
+    .cmp-cell b{font-size:13px;white-space:nowrap}
+    .cmp-cell .sub{display:none}
+    .cmp-cell.saving .sub,.cmp-cell.eff .sub{display:block;white-space:nowrap}
+    .cmp-del{position:static;justify-self:end;width:32px;height:32px}
+    .sim-grid{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (min-width:900px){
+    .wrap{max-width:900px}
+  }
+
+  @media (min-width:560px){
+    .wrap{padding:0 24px 64px}
+    .card-body{padding:20px}
+    .rate-grid{grid-template-columns:repeat(3,1fr)}
+    .metrics{grid-template-columns:repeat(4,1fr)}
+    .result-body{padding:22px 20px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+  @media print{
+    body::before{display:none}
+    .about,footer.site .no-print{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Local FullFillment 홈으로">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <circle cx="20" cy="20" r="11.5" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M20 2.5v8M20 29.5v8M2.5 20h8M29.5 20h8" stroke="currentColor" stroke-width="1.1"/>
+        <circle cx="20" cy="20" r="1.7" fill="currentColor"/>
+      </svg>
+      <span class="brand-text"><b>Local FullFillment</b><em>LFF · Points Calculator</em></span>
+    </a>
+    <a class="ghost-link" href="https://blog.naver.com/fullfill_ment" target="_blank" rel="noopener">블로그</a>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Hilton Honors Award Stay</p>
+    <h1>힐튼 포인트 숙박,<br><span class="soft">현금과 포인트 중</span> 어느 쪽이 이득일까</h1>
+    <p class="lede">1박 포인트와 현금 요금을 넣으면 <b>내 포인트 취득 단가</b>로 환산한 순 절감액을 바로 보여준다. 5박 4+1 무료까지 자동으로 반영한다.</p>
+
+    <div class="presets">
+      <div class="presets-head">
+        <h2>몰디브 예시</h2>
+        <span>1박 포인트 기준</span>
+      </div>
+      <div class="chips" role="group" aria-label="몰디브 리조트 예시">
+        <button type="button" class="chip" data-preset="amilla" data-points="180000" data-name="Amilla Maldives" aria-pressed="false">Amilla Maldives<span class="p">180,000P</span></button>
+        <button type="button" class="chip" data-preset="conrad" data-points="180000" data-name="Conrad Maldives Rangali" aria-pressed="false">Conrad Maldives<span class="p">180,000P</span></button>
+        <button type="button" class="chip" data-preset="baros" data-points="180000" data-name="Baros Maldives" aria-pressed="false">Baros Maldives<span class="p">180,000P</span></button>
+        <button type="button" class="chip" data-preset="amingiri" data-points="175000" data-name="Hilton Maldives Amingiri" aria-pressed="false">Hilton Amingiri<span class="p">175,000P</span></button>
+        <button type="button" class="chip" data-preset="velassaru" data-points="140000" data-name="Niva Velassaru" aria-pressed="false">Niva Velassaru<span class="p">140,000P</span></button>
+      </div>
+      <p class="note">2027-02 기준 참고 예시다 — 2027-02-15~20 5박(4+1) 실조회 값을 1박 결제분으로 환산한 값이다(5박=4박 결제). 실제 1박 포인트는 힐튼 공식 사이트에서 확인한 뒤 입력한다. 리조트별 세금·봉사료와 최소 숙박 조건은 다를 수 있다.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="calc-title">
+    <div class="card-head">
+      <span class="no num">01—04</span>
+      <h2 id="calc-title">숙박 조건 입력</h2>
+    </div>
+    <div class="card-body">
+
+      <!-- 01 리조트 이름 -->
+      <div class="field">
+        <div class="label-row">
+          <span class="lbl" id="resort-lbl">리조트 이름</span>
+          <span class="hint">비교함에 담을 때 쓰는 이름</span>
+        </div>
+        <input type="text" id="resort-name" class="plain" maxlength="40" autocomplete="off" placeholder="프리셋을 고르면 자동으로 채워진다" aria-labelledby="resort-lbl">
+        <p class="field-note">직접 입력해도 된다. 비우면 비교함에 '이름 미입력'으로 담긴다.</p>
+      </div>
+
+      <!-- 02 숙박 일수 -->
+      <div class="field">
+        <div class="label-row">
+          <span class="lbl" id="nights-lbl">숙박 일수</span>
+          <span class="hint" id="nights-hint">1~14박</span>
+        </div>
+        <div class="stepper" role="group" aria-labelledby="nights-lbl">
+          <button type="button" id="nights-minus" aria-label="숙박 일수 줄이기">−</button>
+          <input type="text" id="nights" inputmode="numeric" autocomplete="off" value="5" aria-labelledby="nights-lbl" class="num">
+          <span class="unit">박</span>
+          <button type="button" id="nights-plus" aria-label="숙박 일수 늘리기">＋</button>
+        </div>
+        <div class="nightquick" role="group" aria-label="숙박 일수 빠른 선택" id="night-quick">
+          <button type="button" data-nights="5" aria-pressed="false">5박 (4+1)</button>
+          <button type="button" data-nights="10" aria-pressed="false">10박 (8+2)</button>
+          <button type="button" data-nights="14" aria-pressed="false">14박 (4+1×2 + 4)</button>
+        </div>
+        <p class="night-gap" id="night-gap"></p>
+        <div class="check">
+          <input type="checkbox" id="four-plus-one" checked>
+          <label for="four-plus-one">실버 이상 5박 4+1 무료 적용
+            <span class="hint" id="fpo-hint">5박마다 1박이 무료로 바뀐다. 5박이면 4박분만 결제한다.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 02 현금 요금 -->
+      <div class="field">
+        <div class="label-row">
+          <span class="lbl" id="cash-lbl">현금 숙박 요금</span>
+          <button type="button" class="mini-btn" id="cash-clear">지우기</button>
+        </div>
+
+        <div class="cur-grid" role="group" aria-label="통화 선택" id="currency-group">
+          <button type="button" class="cur" data-code="KRW" aria-pressed="true"><b>KRW</b> 원</button>
+          <button type="button" class="cur" data-code="USD" aria-pressed="false"><b>USD</b> $</button>
+          <button type="button" class="cur" data-code="JPY" aria-pressed="false"><b>JPY</b> 엔</button>
+          <button type="button" class="cur" data-code="EUR" aria-pressed="false"><b>EUR</b> €</button>
+          <button type="button" class="cur" data-code="GBP" aria-pressed="false"><b>GBP</b> £</button>
+          <button type="button" class="cur" data-code="SGD" aria-pressed="false"><b>SGD</b> S$</button>
+          <button type="button" class="cur" data-code="THB" aria-pressed="false"><b>THB</b> ฿</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="현금 요금 입력 방식" id="mode-group" style="margin-top:12px">
+          <button type="button" data-mode="total" aria-pressed="true">총액 (세금 포함)</button>
+          <button type="button" data-mode="perNight" aria-pressed="false">1박 평균가</button>
+        </div>
+
+        <div class="input-shell" style="margin-top:10px">
+          <input type="text" id="cash" inputmode="decimal" autocomplete="off" placeholder="예: 12,500,000" aria-labelledby="cash-lbl" class="num has-suffix">
+          <span class="suffix" id="cash-suffix">원</span>
+        </div>
+        <div class="under-input">
+          <span id="cash-fx-line">원화 그대로 계산한다</span>
+          <span id="cash-total-line"></span>
+        </div>
+      </div>
+
+      <!-- 03 포인트 -->
+      <div class="field">
+        <div class="label-row">
+          <span class="lbl" id="points-lbl">1박 포인트</span>
+          <span class="hint" id="points-hint">어워드 1박에 필요한 포인트</span>
+        </div>
+        <div class="input-shell">
+          <input type="text" id="points" inputmode="numeric" autocomplete="off" placeholder="예: 180,000" aria-labelledby="points-lbl" class="num has-suffix">
+          <span class="suffix">P</span>
+        </div>
+
+        <div class="label-row" style="margin-top:16px">
+          <span class="lbl" id="cost-lbl">포인트 1P당 취득 원가</span>
+          <span class="hint" id="cost-hint">내가 포인트를 모은 실제 단가</span>
+        </div>
+        <div class="input-shell">
+          <input type="text" id="point-cost" inputmode="decimal" autocomplete="off" value="6" aria-labelledby="cost-lbl" class="num has-suffix">
+          <span class="suffix">원</span>
+        </div>
+        <div class="quick" role="group" aria-label="취득 단가 빠른 선택" id="cost-quick">
+          <button type="button" data-cost="0" aria-pressed="false">0원 · 무료 적립</button>
+          <button type="button" data-cost="6" aria-pressed="true">6원 · 일반 매수</button>
+          <button type="button" data-cost="7" aria-pressed="false">7원 · 보수적</button>
+        </div>
+
+        <div class="label-row" style="margin-top:18px">
+          <span class="lbl" id="owned-lbl">현재 보유 포인트 (선택)</span>
+          <span class="hint">비우면 전체를 취득 단가로 계산</span>
+        </div>
+        <div class="input-shell">
+          <input type="text" id="owned-points" inputmode="numeric" autocomplete="off" placeholder="예: 300,000" aria-labelledby="owned-lbl" class="num has-suffix">
+          <span class="suffix">P</span>
+        </div>
+        <p class="field-note">넣으면 필요 포인트 대비 부족분과 100% 보너스 매수($0.005/P) 기준 추가 결제 금액을 결과에 함께 보여준다.</p>
+      </div>
+
+      <!-- 환율 -->
+      <div class="fx">
+        <div class="fx-status">
+          <span id="fx-dot" class="dot-fallback" aria-hidden="true"></span>
+          <span id="fx-status-text" class="num">환율 불러오는 중…</span>
+        </div>
+        <div class="fx-rates" id="fx-rates"></div>
+
+        <details class="fx-edit">
+          <summary>환율 직접 수정</summary>
+          <div class="rate-grid" id="rate-grid"></div>
+          <button type="button" class="fx-reset" id="fx-reset">실시간 환율로 되돌리기</button>
+        </details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card result-card" aria-labelledby="result-title">
+    <div class="result-head">
+      <h2 id="result-title">계산 결과</h2>
+      <span class="badge even" id="verdict"><span class="d" aria-hidden="true"></span><span id="verdict-text">입력 대기</span></span>
+    </div>
+
+    <div class="empty" id="empty">
+      <h3>두 가지만 넣으면 바로 비교된다</h3>
+      <p>힐튼 공식 사이트에서 확인한 값으로 채워 넣는다.</p>
+      <ul id="empty-checklist">
+        <li id="need-points"><span class="mark-ic" aria-hidden="true">1</span><span><b>1박 포인트</b>와 숙박 일수</span></li>
+        <li id="need-cash"><span class="mark-ic" aria-hidden="true">2</span><span><b>현금 숙박 요금</b> (세금 포함)</span></li>
+      </ul>
+      <div class="preview" id="preview" hidden></div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="result-body">
+        <p class="big-label">순 절감 금액</p>
+        <p class="big num" id="saving" aria-live="polite" aria-atomic="true">0원</p>
+        <p class="result-sub" id="result-sub"></p>
+
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-head"><span>현금 결제</span><b class="num" id="bar-cash-value">0원</b></div>
+            <div class="bar"><i id="bar-cash" style="width:100%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>포인트 숙박 원가</span><b class="num" id="bar-points-value">0원</b></div>
+            <div class="bar pts"><i id="bar-points" style="width:0%"></i></div>
+            <p class="bar-note" id="bar-note"></p>
+          </div>
+        </div>
+
+        <dl class="metrics">
+          <div class="metric"><dt>필요 포인트</dt><dd class="num" id="m-points">0P<small id="m-points-cap">4박 결제</small></dd></div>
+          <div class="metric"><dt>포인트 가치</dt><dd class="num" id="m-value">1P = -<small>현금 대비 환산</small></dd></div>
+          <div class="metric"><dt>취득 단가 대비</dt><dd class="num" id="m-multiple">-<small id="m-multiple-cap">내 단가 6원</small></dd></div>
+          <div class="metric"><dt>절감률</dt><dd class="num" id="m-rate">-<small id="m-rate-cap">현금 요금 기준</small></dd></div>
+        </dl>
+
+        <div class="sim" id="sim" hidden>
+          <div class="sim-head">
+            <b>내 보유 포인트 시뮬레이터</b>
+            <span>100% 보너스 매수 $0.005/P 기준</span>
+          </div>
+          <dl class="sim-grid">
+            <div><dt>필요 포인트</dt><dd class="num" id="sim-need">-</dd></div>
+            <div><dt>보유 포인트</dt><dd class="num" id="sim-owned">-</dd></div>
+            <div><dt>부족분</dt><dd class="num" id="sim-gap">-</dd></div>
+            <div><dt>매수 단가</dt><dd class="num" id="sim-unit">-</dd></div>
+            <div class="wide"><dt>추가 결제 · 부족분을 매수하면</dt><dd class="num" id="sim-buy">-</dd></div>
+          </dl>
+          <p class="sim-note" id="sim-note"></p>
+        </div>
+
+        <div class="result-foot">
+          <button type="button" class="btn-primary" id="add-to-board">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+            </svg>
+            + 비교함에 담기
+          </button>
+          <button type="button" class="btn-secondary" id="copy-btn">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.2" y="5.2" width="9" height="9" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M10.8 2.2H2.2v8.6" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            계산 결과 복사
+          </button>
+          <span class="hint">포인트 가치가 취득 단가보다 높으면 포인트 숙박이 이득이다.</span>
+        </div>
+        <p class="fine">5박 4+1은 실버 이상이 전액 포인트로 결제하는 스탠다드 룸 어워드 숙박에만 적용된다. 포인트+현금 결제에는 적용되지 않는다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 비교함 -->
+  <section class="card" id="board" aria-labelledby="board-title">
+    <div class="card-head">
+      <span class="no num">B</span>
+      <h2 id="board-title">비교함</h2>
+      <span class="count" id="board-count">0 / 5</span>
+      <button type="button" class="mini-btn" id="board-clear" style="margin-left:12px" disabled>전체 비우기</button>
+    </div>
+    <div class="card-body">
+      <div class="cmp-headrow" aria-hidden="true">
+        <span>리조트</span><span>박수</span><span>필요 포인트</span><span>포인트 원가</span>
+        <span>현금 총액</span><span>순 절감액</span><span>효율</span><span></span>
+      </div>
+      <div id="board-list" role="rowgroup" aria-live="polite"></div>
+      <p class="cmp-empty" id="board-empty">아직 담은 조합이 없다. 위에서 박수·포인트·현금을 넣고 <b>+ 비교함에 담기</b>를 누르면 여기에 최대 5개까지 나란히 쌓인다. <b>BEST</b>는 효율 배수가 가장 높은 조합에 붙는다.</p>
+    </div>
+  </section>
+
+  <section class="about">
+    <p class="kicker">About</p>
+    <h2>Local FullFillment (LFF)</h2>
+    <p>동네의 맛과 커피, 머물고 싶은 공간을 정밀하게 기록한다. 여행과 숙박, 포인트를 쓰는 법도 이 블로그에 하나씩 쌓아 둔다.</p>
+    <a class="cta" href="https://blog.naver.com/fullfill_ment" target="_blank" rel="noopener">
+      네이버 블로그에서 더 보기
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 3.5 12.5 8l-4 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+    </a>
+  </section>
+
+  <section class="archive" aria-labelledby="archive-title">
+    <p class="kicker">Keep going</p>
+    <h2 id="archive-title">계산 끝, 이어서 볼 것</h2>
+    <p class="archive-lede">숫자만 보고 끝내면 아깝다. 실제로 다녀온 기록과 포인트를 쓰는 법은 LFF에 쌓아 둔다.</p>
+    <div class="archive-grid">
+      <a class="arc" href="https://blog.naver.com/fullfill_ment" target="_blank" rel="noopener">
+        <span class="arc-k">Naver Blog</span>
+        <b>Local FullFillment</b>
+        <span class="arc-d">몰디브 포인트 숙박 후기, 호텔·카페·식당 기록</span>
+        <span class="arc-go">blog.naver.com/fullfill_ment
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 3.5 12.5 8l-4 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+        </span>
+      </a>
+      <a class="arc" href="https://www.instagram.com/fullfill_ment/" target="_blank" rel="noopener">
+        <span class="arc-k">Instagram</span>
+        <b>@fullfill_ment</b>
+        <span class="arc-d">여행지의 장면과 디저트·커피를 사진으로</span>
+        <span class="arc-go">인스타그램에서 사진으로 보기
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 3.5 12.5 8l-4 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p class="no-print">계산 결과는 참고용이다. 실제 결제 금액·포인트 가치는 예약 시점과 리조트 정책에 따라 달라질 수 있다.</p>
+    <p>© 2026 Local FullFillment (LFF) · 환율 제공 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a></p>
+  </footer>
+
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap"><p style="padding:16px;border:1px solid #1E1A16;background:#F2ECE0">이 계산기는 자바스크립트가 필요하다. 브라우저에서 자바스크립트를 켜고 다시 열어 달라.</p></div>
+</noscript>
+
+<script>
+/* ===== CORE MATH (pure functions, unit-tested) ===== */
+function toNum(v){
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+
+function clampInt(v, min, max){
+  var n = Math.round(toNum(v));
+  if (!isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+/** 5박 4+1: 5박마다 1박 무료 */
+function paidNightsFor(nights, fourPlusOne){
+  var n = clampInt(nights, 1, 14);
+  return fourPlusOne ? n - Math.floor(n / 5) : n;
+}
+
+/**
+ * @param {{nights:number, pointsPerNight:number, cashKRW:number, pointCost:number, fourPlusOne:boolean}} o
+ * @returns {object} 계산 결과(원화 기준)
+ */
+function computeStay(o){
+  o = o || {};
+  var nights = clampInt(o.nights, 1, 14);
+  var pointsPerNight = Math.max(0, toNum(o.pointsPerNight));
+  var cashKRW = Math.max(0, toNum(o.cashKRW));
+  var pointCost = Math.max(0, toNum(o.pointCost));
+  var fourPlusOne = !!o.fourPlusOne;
+
+  var paidNights = paidNightsFor(nights, fourPlusOne);
+  var freeNights = nights - paidNights;
+  var pointsNeeded = Math.round(pointsPerNight * paidNights);
+  var pointsCostKRW = pointsNeeded * pointCost;
+  var hasCash = cashKRW > 0;
+  var hasPoints = pointsNeeded > 0;
+
+  var valuePerPoint = (hasCash && hasPoints) ? cashKRW / pointsNeeded : null;
+  var multiple = null;
+  if (valuePerPoint != null){
+    multiple = pointCost > 0 ? valuePerPoint / pointCost : Infinity;
+  }
+  var netSaving = (hasCash && hasPoints) ? cashKRW - pointsCostKRW : null;
+  var savingRate = (netSaving != null && cashKRW > 0) ? (netSaving / cashKRW) * 100 : null;
+
+  return {
+    nights: nights,
+    paidNights: paidNights,
+    freeNights: freeNights,
+    fourPlusOne: fourPlusOne,
+    pointsPerNight: pointsPerNight,
+    pointsNeeded: pointsNeeded,
+    cashKRW: cashKRW,
+    cashPerNight: nights > 0 ? cashKRW / nights : 0,
+    pointCost: pointCost,
+    pointsCostKRW: pointsCostKRW,
+    valuePerPoint: valuePerPoint,
+    multiple: multiple,
+    netSaving: netSaving,
+    savingRate: savingRate,
+    hasCash: hasCash,
+    hasPoints: hasPoints
+  };
+}
+
+/** 보유 포인트로 채우고 남은 부족분 */
+function pointsGap(pointsNeeded, ownedPoints){
+  var need = Math.max(0, toNum(pointsNeeded));
+  var own = Math.max(0, toNum(ownedPoints));
+  return Math.max(0, need - own);
+}
+
+/** 100% 보너스 매수 원가: $0.005/P × USD 환율(원) */
+function bonusPurchaseKRW(points, usdRateKRW){
+  return Math.max(0, toNum(points)) * 0.005 * Math.max(0, toNum(usdRateKRW));
+}
+
+/**
+ * 비교함에서 가장 효율이 높은 항목의 index (rank 큰 항목, 동률이면 순 절감액 큰 항목)
+ * @param {Array<{rank:number, netSaving:number}>} items
+ */
+function pickBestIndex(items){
+  if (!items || !items.length) return -1;
+  var best = -1, bestRank = null, bestSaving = null;
+  for (var i = 0; i < items.length; i++){
+    var it = items[i];
+    if (!it) continue;
+    var rk = (typeof it.rank === 'number' && isFinite(it.rank)) ? it.rank : null;
+    if (rk == null) continue;
+    var sv = toNum(it.netSaving);
+    if (best === -1 || rk > bestRank || (rk === bestRank && sv > bestSaving)){
+      best = i; bestRank = rk; bestSaving = sv;
+    }
+  }
+  return best;
+}
+/* ===== /CORE MATH ===== */
+</script>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORE_KEY = 'lff.hiltonCalc.v1';
+  var BOARD_KEY = 'lff.hiltonCalc.board.v1';
+  var BOARD_MAX = 5;
+  var BONUS_PRICE_USD = 0.005;   // 100% 보너스 매수 시 1P 당 달러
+  var FX_ENDPOINT = 'https://open.er-api.com/v6/latest/KRW';
+
+  var CURRENCIES = [
+    { code:'KRW', symbol:'원',   suffix:'원', rate:1,      decimals:0 },
+    { code:'USD', symbol:'$',    suffix:'$',  rate:1340,   decimals:2 },
+    { code:'JPY', symbol:'엔',   suffix:'엔', rate:8.4,    decimals:2 },
+    { code:'EUR', symbol:'€',    suffix:'€',  rate:1470,   decimals:2 },
+    { code:'GBP', symbol:'£',    suffix:'£',  rate:1760,   decimals:2 },
+    { code:'SGD', symbol:'S$',   suffix:'S$', rate:1040,   decimals:2 },
+    { code:'THB', symbol:'฿',    suffix:'฿',  rate:39.6,   decimals:2 }
+  ];
+
+  var nf0 = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
+  var nf1 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf2 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nfRate = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+  function $(id){ return document.getElementById(id); }
+  function won(n){
+    if (n == null || !isFinite(n)) return '-';
+    var rounded = Math.round(n);
+    var sign = rounded < 0 ? '-' : '';
+    return sign + nf0.format(Math.abs(rounded)) + '원';
+  }
+  function pts(n){
+    if (n == null || !isFinite(n)) return '-';
+    return nf0.format(Math.round(n)) + 'P';
+  }
+  function pct(n){
+    if (n == null || !isFinite(n)) return '-';
+    return nf1.format(n) + '%';
+  }
+  function multipleText(m){
+    if (m == null) return '-';
+    if (m === Infinity) return '∞';
+    return nf2.format(m) + '배';
+  }
+  function currencyOf(code){
+    for (var i = 0; i < CURRENCIES.length; i++) if (CURRENCIES[i].code === code) return CURRENCIES[i];
+    return CURRENCIES[0];
+  }
+  function amountInCurrency(n, code){
+    var c = currencyOf(code);
+    if (!isFinite(n)) return '-';
+    if (code === 'KRW') return nf0.format(Math.round(n)) + '원';
+    var v = c.decimals === 0 ? nf0.format(Math.round(n)) : (Math.abs(n % 1) < 1e-9 ? nf0.format(n) : nf2.format(n));
+    return c.symbol + v;
+  }
+
+  var state = {
+    currency: 'KRW',
+    mode: 'total',
+    nights: 5,
+    pointsPerNight: 0,
+    pointCost: 6,
+    fourPlusOne: true,
+    resort: '',
+    ownedPoints: 0,
+    board: [],
+    fxSource: 'loading',   // loading | live | fallback | manual
+    fxUpdatedAt: null,
+    rates: {},
+    manualCodes: {}
+  };
+  CURRENCIES.forEach(function(c){ state.rates[c.code] = c.rate; });
+
+  /* ── 저장값 복원 ── */
+  try {
+    var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object'){
+      if (saved.currency && state.rates[saved.currency]) state.currency = saved.currency;
+      if (saved.mode === 'perNight' || saved.mode === 'total') state.mode = saved.mode;
+      if (typeof saved.pointCost === 'number' && isFinite(saved.pointCost) && saved.pointCost >= 0) state.pointCost = saved.pointCost;
+      if (typeof saved.fourPlusOne === 'boolean') state.fourPlusOne = saved.fourPlusOne;
+      if (typeof saved.nights === 'number') state.nights = clampInt(saved.nights, 1, 14);
+      if (typeof saved.resort === 'string') state.resort = saved.resort.slice(0, 40);
+      if (typeof saved.ownedPoints === 'number' && isFinite(saved.ownedPoints) && saved.ownedPoints >= 0) state.ownedPoints = saved.ownedPoints;
+    }
+  } catch (e) { /* 저장값을 못 읽으면 기본값으로 간다 */ }
+
+  function saveState(){
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        currency: state.currency,
+        mode: state.mode,
+        pointCost: state.pointCost,
+        fourPlusOne: state.fourPlusOne,
+        nights: state.nights,
+        resort: state.resort,
+        ownedPoints: state.ownedPoints
+      }));
+    } catch (e) { /* 저장 실패는 무시한다 */ }
+  }
+
+  /* ── 비교함 저장값 ── */
+  function itemRank(it){
+    if (typeof it.rank === 'number' && isFinite(it.rank)) return it.rank;
+    if (it.multipleInfinite || (it.pointCost === 0 && it.multiple == null)) return 1e9;
+    if (typeof it.multiple === 'number' && isFinite(it.multiple)) return it.multiple;
+    return null;
+  }
+  function loadBoard(){
+    state.board = [];
+    var raw;
+    try { raw = JSON.parse(window.localStorage.getItem(BOARD_KEY) || '[]'); }
+    catch (e) { return; }
+    if (!Array.isArray(raw)) return;
+    for (var i = 0; i < raw.length && state.board.length < BOARD_MAX; i++){
+      var it = raw[i];
+      if (!it || typeof it !== 'object') continue;
+      if (typeof it.nights !== 'number' || typeof it.pointsNeeded !== 'number') continue;
+      var item = {
+        id: typeof it.id === 'string' ? it.id : ('b' + i + Math.random().toString(36).slice(2, 6)),
+        name: typeof it.name === 'string' ? it.name.slice(0, 40) : '',
+        nights: clampInt(it.nights, 1, 14),
+        paidNights: Math.round(toNum(it.paidNights)) || clampInt(it.nights, 1, 14),
+        freeNights: Math.max(0, Math.round(toNum(it.freeNights))),
+        pointsPerNight: Math.max(0, toNum(it.pointsPerNight)),
+        pointsNeeded: Math.max(0, Math.round(toNum(it.pointsNeeded))),
+        pointCost: Math.max(0, toNum(it.pointCost)),
+        pointsCostKRW: Math.max(0, toNum(it.pointsCostKRW)),
+        cashKRW: Math.max(0, toNum(it.cashKRW)),
+        netSaving: toNum(it.netSaving),
+        savingRate: it.savingRate == null ? null : toNum(it.savingRate),
+        valuePerPoint: it.valuePerPoint == null ? null : toNum(it.valuePerPoint),
+        multiple: (typeof it.multiple === 'number' && isFinite(it.multiple)) ? it.multiple : null,
+        multipleInfinite: !!it.multipleInfinite,
+        rank: null
+      };
+      item.rank = itemRank(it);
+      state.board.push(item);
+    }
+  }
+  function saveBoard(){
+    try { window.localStorage.setItem(BOARD_KEY, JSON.stringify(state.board)); } catch (e) { /* 무시 */ }
+  }
+  loadBoard();
+
+  /* ── 요소 ── */
+  var el = {
+    nights: $('nights'), nightsMinus: $('nights-minus'), nightsPlus: $('nights-plus'),
+    fpo: $('four-plus-one'), fpoHint: $('fpo-hint'), nightsHint: $('nights-hint'),
+    cash: $('cash'), cashSuffix: $('cash-suffix'), cashFxLine: $('cash-fx-line'),
+    cashTotalLine: $('cash-total-line'), cashClear: $('cash-clear'),
+    currencyGroup: $('currency-group'), modeGroup: $('mode-group'),
+    points: $('points'), pointCost: $('point-cost'), costQuick: $('cost-quick'),
+    fxDot: $('fx-dot'), fxStatusText: $('fx-status-text'), fxRates: $('fx-rates'),
+    rateGrid: $('rate-grid'), fxReset: $('fx-reset'),
+    verdict: $('verdict'), verdictText: $('verdict-text'),
+    empty: $('empty'), result: $('result'),
+    needPoints: $('need-points'), needCash: $('need-cash'), preview: $('preview'),
+    saving: $('saving'), resultSub: $('result-sub'),
+    barCashValue: $('bar-cash-value'), barPointsValue: $('bar-points-value'),
+    barCash: $('bar-cash'), barPoints: $('bar-points'), barNote: $('bar-note'),
+    mPoints: $('m-points'), mValue: $('m-value'), mMultiple: $('m-multiple'), mRate: $('m-rate'),
+    mPointsCap: $('m-points-cap'), mMultipleCap: $('m-multiple-cap'), mRateCap: $('m-rate-cap'),
+    copyBtn: $('copy-btn'), toast: $('toast'),
+    resortName: $('resort-name'), owned: $('owned-points'),
+    nightQuick: $('night-quick'), nightGap: $('night-gap'),
+    sim: $('sim'), simNeed: $('sim-need'), simOwned: $('sim-owned'), simGap: $('sim-gap'),
+    simUnit: $('sim-unit'), simBuy: $('sim-buy'), simNote: $('sim-note'),
+    addBtn: $('add-to-board'), boardList: $('board-list'), boardEmpty: $('board-empty'),
+    boardCount: $('board-count'), boardClear: $('board-clear')
+  };
+
+  var toastTimer = null;
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function(){ el.toast.classList.remove('show'); }, 2200);
+  }
+
+  function parseInputValue(v){
+    var s = String(v == null ? '' : v).replace(/[,\s]/g, '');
+    if (s === '') return null;
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function formatInputValue(n, code){
+    if (n == null || !isFinite(n)) return '';
+    var decimals = (code === 'KRW' || code === 'JPY') ? 0 : 2;
+    var factor = Math.pow(10, decimals);
+    var rounded = Math.round(n * factor) / factor;
+    var hasFrac = Math.abs(rounded - Math.round(rounded)) > 1e-9;
+    return new Intl.NumberFormat('ko-KR', {
+      minimumFractionDigits: hasFrac ? decimals : 0,
+      maximumFractionDigits: decimals
+    }).format(rounded);
+  }
+
+  function renderNightsHint(){
+    var paid = paidNightsFor(state.nights, state.fourPlusOne);
+    var free = state.nights - paid;
+    el.nightsHint.textContent = '1~14박';
+    if (state.fourPlusOne && free > 0){
+      el.fpoHint.textContent = state.nights + '박이면 ' + paid + '박분만 결제한다. 무료 ' + free + '박.';
+    } else if (state.fourPlusOne && free === 0){
+      el.fpoHint.textContent = '5박부터 1박이 무료로 바뀐다. 지금은 무료 1박이 없다.';
+    } else {
+      el.fpoHint.textContent = '끄면 모든 숙박 일수를 그대로 결제한다.';
+    }
+    el.nightsMinus.disabled = state.nights <= 1;
+    el.nightsPlus.disabled = state.nights >= 14;
+
+    if (el.nightGap){
+      var msg;
+      if (state.fourPlusOne && free > 0) msg = state.nights + '박 → <b>' + paid + '박 결제</b> · 4+1 무료 ' + free + '박';
+      else if (state.fourPlusOne) msg = state.nights + '박 → <b>' + paid + '박 결제</b> · 5박부터 1박 무료';
+      else msg = state.nights + '박 → <b>' + paid + '박 결제</b> · 4+1 꺼짐';
+      msg += ' (박수 − ⌊박수 ÷ 5⌋)';
+      el.nightGap.innerHTML = msg;
+    }
+    if (el.nightQuick){
+      Array.prototype.forEach.call(el.nightQuick.querySelectorAll('button'), function(b){
+        b.setAttribute('aria-pressed', Number(b.getAttribute('data-nights')) === state.nights ? 'true' : 'false');
+      });
+    }
+  }
+
+  function renderCurrency(){
+    Array.prototype.forEach.call(el.currencyGroup.querySelectorAll('.cur'), function(b){
+      var on = b.getAttribute('data-code') === state.currency;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var c = currencyOf(state.currency);
+    el.cashSuffix.textContent = c.code === 'KRW' ? '원' : c.suffix;
+    el.cash.placeholder = state.currency === 'KRW' ? '예: 12,500,000' : '예: 9,500';
+    renderFxLine();
+  }
+
+  function renderMode(){
+    Array.prototype.forEach.call(el.modeGroup.querySelectorAll('button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+    });
+  }
+
+  function renderCostQuick(){
+    Array.prototype.forEach.call(el.costQuick.querySelectorAll('button'), function(b){
+      var v = Number(b.getAttribute('data-cost'));
+      b.setAttribute('aria-pressed', v === state.pointCost ? 'true' : 'false');
+    });
+  }
+
+  function renderFxStatus(){
+    var manualCount = Object.keys(state.manualCodes).length;
+    el.fxDot.className = (state.fxSource === 'live' && manualCount === 0) ? 'dot-live' : 'dot-fallback';
+    var when = '';
+    if (state.fxUpdatedAt){
+      try {
+        when = new Intl.DateTimeFormat('ko-KR', {
+          timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(state.fxUpdatedAt);
+      } catch (e) { when = ''; }
+    }
+    var text;
+    if (state.fxSource === 'loading') text = '실시간 환율을 불러오는 중…';
+    else if (state.fxSource === 'live') text = '실시간 환율' + (when ? ' · ' + when + ' 기준' : '') + (manualCount ? ' (일부 직접 수정)' : '');
+    else if (state.fxSource === 'manual') text = '직접 입력한 환율로 계산한다';
+    else text = '기본 환율로 계산한다 (실시간 조회 실패)' + (manualCount ? ' (일부 직접 수정)' : '');
+    el.fxStatusText.textContent = text;
+  }
+
+  function renderFxRates(){
+    var html = '';
+    for (var i = 0; i < CURRENCIES.length; i++){
+      var c = CURRENCIES[i];
+      if (c.code === 'KRW') continue;
+      html += '<span>1 ' + c.code + ' <b>' + nfRate.format(state.rates[c.code]) + '원</b></span>';
+    }
+    el.fxRates.innerHTML = html;
+  }
+
+  function renderRateInputs(){
+    var html = '';
+    for (var i = 0; i < CURRENCIES.length; i++){
+      var c = CURRENCIES[i];
+      if (c.code === 'KRW') continue;
+      html += '<label class="rate-row"><span>1 ' + c.code + ' = ? 원</span>' +
+              '<input type="text" inputmode="decimal" autocomplete="off" class="num" data-rate="' + c.code + '" value="' +
+              formatInputValue(state.rates[c.code], 'KRW') + '" aria-label="1 ' + c.code + ' 원화 환율"></label>';
+    }
+    el.rateGrid.innerHTML = html;
+    Array.prototype.forEach.call(el.rateGrid.querySelectorAll('input'), function(inp){
+      inp.addEventListener('input', function(){
+        var code = inp.getAttribute('data-rate');
+        var v = parseInputValue(inp.value);
+        if (v == null || v <= 0) return;
+        state.rates[code] = v;
+        state.manualCodes[code] = true;
+        if (Object.keys(state.manualCodes).length === CURRENCIES.length - 1) state.fxSource = 'manual';
+        renderFxStatus(); renderFxRates(); render();
+      });
+      inp.addEventListener('blur', function(){
+        var code = inp.getAttribute('data-rate');
+        inp.value = formatInputValue(state.rates[code], 'KRW');
+      });
+    });
+  }
+
+  function rateOf(code){ return state.rates[code] || 1; }
+
+  function cashAmount(){
+    var n = parseInputValue(el.cash.value);
+    if (n == null || n <= 0) return null;
+    return n;
+  }
+  function cashKRW(){
+    var amt = cashAmount();
+    if (amt == null) return 0;
+    var total = state.mode === 'perNight' ? amt * state.nights : amt;
+    return total * rateOf(state.currency);
+  }
+
+  function renderFxLine(){
+    var amt = cashAmount();
+    if (state.currency === 'KRW'){
+      el.cashFxLine.textContent = '원화 그대로 계산한다';
+    } else if (amt == null){
+      el.cashFxLine.textContent = '1 ' + state.currency + ' = ' + nfRate.format(rateOf(state.currency)) + '원';
+    } else {
+      el.cashFxLine.textContent = '1 ' + state.currency + ' = ' + nfRate.format(rateOf(state.currency)) + '원 · 원화 환산 ' + won(amt * rateOf(state.currency));
+    }
+    if (state.mode === 'perNight' && amt != null){
+      el.cashTotalLine.textContent = state.nights + '박 총액 ' + won(cashKRW());
+    } else if (state.mode === 'total' && amt != null){
+      el.cashTotalLine.textContent = '1박 평균 ' + won(cashKRW() / state.nights);
+    } else {
+      el.cashTotalLine.textContent = '';
+    }
+  }
+
+  function currentResult(){
+    return computeStay({
+      nights: state.nights,
+      pointsPerNight: state.pointsPerNight,
+      cashKRW: cashKRW(),
+      pointCost: state.pointCost,
+      fourPlusOne: state.fourPlusOne
+    });
+  }
+
+  function render(){
+    var r = currentResult();
+
+    renderNightsHint();
+    renderFxLine();
+
+    /* 빈 상태 */
+    if (!r.hasCash || !r.hasPoints){
+      el.result.hidden = true;
+      el.empty.hidden = false;
+      el.needPoints.classList.toggle('done', r.hasPoints);
+      el.needCash.classList.toggle('done', r.hasCash);
+      setStepMark(el.needPoints, r.hasPoints, '1');
+      setStepMark(el.needCash, r.hasCash, '2');
+      if (r.hasPoints){
+        el.preview.hidden = false;
+        el.preview.innerHTML = '필요 포인트 <b>' + pts(r.pointsNeeded) + '</b> · ' +
+          r.nights + '박 중 ' + r.paidNights + '박 결제' + (r.freeNights ? ' (무료 ' + r.freeNights + '박)' : '') +
+          ' · 원가 <b>' + won(r.pointsCostKRW) + '</b> (1P ' + nf0.format(r.pointCost) + '원)';
+      } else {
+        el.preview.hidden = true;
+        el.preview.innerHTML = '';
+      }
+      setVerdict('even', '입력 대기');
+      el.sim.hidden = true;
+      return;
+    }
+
+    el.empty.hidden = true;
+    el.result.hidden = false;
+
+    var multiple = r.multiple;
+    var tone, label;
+    if (r.pointCost === 0 && r.netSaving >= 0){
+      tone = 'good'; label = '무료 포인트, 전액 이득';
+    } else if (multiple >= 1.05){
+      tone = 'good'; label = '포인트 숙박이 유리';
+    } else if (multiple >= 0.95){
+      tone = 'even'; label = '거의 본전';
+    } else {
+      tone = 'warn'; label = '현금 결제가 유리';
+    }
+    setVerdict(tone, label);
+
+    el.saving.textContent = won(r.netSaving);
+    el.saving.classList.toggle('neg', r.netSaving < 0);
+    el.resultSub.innerHTML = '현금 <b>' + won(r.cashKRW) + '</b> → 포인트 원가 <b>' + won(r.pointsCostKRW) + '</b>' +
+      (r.savingRate != null ? ' · 절감률 <b>' + pct(r.savingRate) + '</b>' : '');
+
+    var maxV = Math.max(r.cashKRW, r.pointsCostKRW, 1);
+    el.barCashValue.textContent = won(r.cashKRW);
+    el.barPointsValue.textContent = won(r.pointsCostKRW);
+    el.barCash.style.width = (r.cashKRW / maxV * 100) + '%';
+    el.barPoints.style.width = (r.pointsCostKRW / maxV * 100) + '%';
+    el.barNote.textContent = r.nights + '박 중 ' + r.paidNights + '박 결제 · 1박 포인트 ' + pts(r.pointsPerNight) +
+      (r.freeNights ? ' · 무료 ' + r.freeNights + '박' : '');
+
+    el.mPoints.childNodes[0].nodeValue = pts(r.pointsNeeded);
+    el.mPointsCap.textContent = r.paidNights + '박 결제' + (r.freeNights ? ' · 무료 ' + r.freeNights + '박' : '');
+    el.mValue.childNodes[0].nodeValue = r.valuePerPoint != null ? '1P = ' + nf1.format(r.valuePerPoint) + '원' : '1P = -';
+    el.mMultiple.childNodes[0].nodeValue = multipleText(multiple);
+    el.mMultipleCap.textContent = '내 단가 ' + nf0.format(r.pointCost) + '원';
+    el.mRate.childNodes[0].nodeValue = pct(r.savingRate);
+    el.mRateCap.textContent = r.netSaving >= 0 ? '절감 ' + won(r.netSaving) : '손실 ' + won(Math.abs(r.netSaving));
+
+    renderSim(r);
+  }
+
+  function setStepMark(li, done, num){
+    var mark = li.querySelector('.mark-ic');
+    if (mark) mark.textContent = done ? '✓' : num;
+  }
+
+  function setVerdict(tone, text){
+    el.verdict.className = 'badge ' + tone;
+    el.verdictText.textContent = text;
+  }
+
+  /* ── 보유 포인트 시뮬레이터 ── */
+  function renderSim(r){
+    var owned = state.ownedPoints;
+    if (!r.hasPoints || !(owned > 0)){ el.sim.hidden = true; return; }
+    el.sim.hidden = false;
+
+    var gap = pointsGap(r.pointsNeeded, owned);
+    var usdRate = rateOf('USD');
+    var unit = BONUS_PRICE_USD * usdRate;
+    var buy = bonusPurchaseKRW(gap, usdRate);
+
+    el.simNeed.textContent = pts(r.pointsNeeded);
+    el.simOwned.textContent = pts(owned);
+    el.simGap.textContent = pts(gap);
+    el.simUnit.textContent = '1P ' + nf1.format(unit) + '원';
+    el.simBuy.textContent = won(buy);
+
+    var note;
+    if (gap === 0){
+      note = '보유 포인트로 필요 포인트를 <b>전액 커버</b>한다. 추가 결제는 0원이다.';
+      if (r.hasCash) note += ' 현금 ' + won(r.cashKRW) + '을 포인트로 대신 쓰는 셈이다.';
+    } else {
+      note = '부족분 ' + pts(gap) + '을 지금 100% 보너스로 매수하면 <b>' + won(buy) + '</b>이 실제 추가 지출이다.';
+      if (r.hasCash && r.netSaving != null){
+        var realSaving = r.cashKRW - buy;
+        note += ' 현금 ' + won(r.cashKRW) + ' 대비 ' +
+          (realSaving >= 0 ? won(realSaving) + ' 절감' : won(Math.abs(realSaving)) + ' 더 든다') + '.';
+      }
+      note += ' (1P = $0.005 × ' + nfRate.format(usdRate) + '원)';
+    }
+    el.simNote.innerHTML = note;
+  }
+
+  /* ── 비교함 ── */
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+
+  function boardRowHtml(it, isBest){
+    var name = it.name ? escapeHtml(it.name) : '이름 미입력';
+    var eff = it.multipleInfinite ? '∞' : multipleText(it.multiple);
+    var subNights = it.paidNights + '박 결제' + (it.freeNights ? ' · 무료 ' + it.freeNights + '박' : '');
+    var savingClass = it.netSaving >= 0 ? 'positive' : 'negative';
+    var cashPerNight = it.nights > 0 ? it.cashKRW / it.nights : 0;
+    return '<div class="cmp-row' + (isBest ? ' best' : '') + '" role="row" data-id="' + escapeHtml(it.id) + '">' +
+      '<div class="cmp-name">' +
+        (isBest ? '<span class="cmp-best">BEST</span>' : '') +
+        '<b>' + name + '</b><em>' + it.nights + '박 · ' + subNights + '</em>' +
+      '</div>' +
+      '<div class="cmp-cell"><span class="cmp-k">박수</span><b>' + it.nights + '박</b><span class="sub">' + subNights + '</span></div>' +
+      '<div class="cmp-cell"><span class="cmp-k">필요 포인트</span><b>' + pts(it.pointsNeeded) + '</b><span class="sub">1박 ' + pts(it.pointsPerNight) + '</span></div>' +
+      '<div class="cmp-cell"><span class="cmp-k">포인트 원가</span><b>' + won(it.pointsCostKRW) + '</b><span class="sub">1P ' + nfRate.format(it.pointCost) + '원</span></div>' +
+      '<div class="cmp-cell"><span class="cmp-k">현금 총액</span><b>' + won(it.cashKRW) + '</b><span class="sub">1박 ' + won(cashPerNight) + '</span></div>' +
+      '<div class="cmp-cell saving"><span class="cmp-k">순 절감액</span><b class="' + savingClass + '">' + won(it.netSaving) + '</b><span class="sub">' + pct(it.savingRate) + '</span></div>' +
+      '<div class="cmp-cell eff"><span class="cmp-k">효율</span><b>' + eff + '</b><span class="sub">1P ' + (it.valuePerPoint != null ? nf1.format(it.valuePerPoint) + '원' : '-') + '</span></div>' +
+      '<button type="button" class="cmp-del" data-id="' + escapeHtml(it.id) + '" aria-label="' + name + ' 비교함에서 빼기">×</button>' +
+    '</div>';
+  }
+
+  function renderBoard(){
+    var items = state.board;
+    el.boardCount.textContent = items.length + ' / ' + BOARD_MAX;
+    el.boardEmpty.hidden = items.length > 0;
+    el.boardClear.disabled = items.length === 0;
+    var best = items.length >= 2 ? pickBestIndex(items) : -1;
+    var html = '';
+    for (var i = 0; i < items.length; i++) html += boardRowHtml(items[i], i === best);
+    el.boardList.innerHTML = html;
+  }
+
+  function addToBoard(){
+    var r = currentResult();
+    if (!r.hasCash || !r.hasPoints){ toast('1박 포인트와 현금 요금을 먼저 넣어 달라'); return; }
+    if (state.board.length >= BOARD_MAX){ toast('비교함은 ' + BOARD_MAX + '개까지다. 하나를 빼고 담아 달라'); return; }
+
+    var name = (el.resortName.value || '').trim().slice(0, 40);
+    var infinite = (r.multiple === Infinity);
+    var item = {
+      id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      nights: r.nights, paidNights: r.paidNights, freeNights: r.freeNights,
+      pointsPerNight: r.pointsPerNight, pointsNeeded: r.pointsNeeded,
+      pointCost: r.pointCost, pointsCostKRW: r.pointsCostKRW,
+      cashKRW: r.cashKRW, netSaving: r.netSaving, savingRate: r.savingRate,
+      valuePerPoint: r.valuePerPoint,
+      multiple: infinite ? null : r.multiple,
+      multipleInfinite: infinite,
+      rank: infinite ? 1e9 : r.multiple
+    };
+
+    for (var i = 0; i < state.board.length; i++){
+      var o = state.board[i];
+      if (o.nights === item.nights && o.pointsNeeded === item.pointsNeeded &&
+          Math.round(o.cashKRW) === Math.round(item.cashKRW) &&
+          Math.abs(o.pointCost - item.pointCost) < 1e-9 && (o.name || '') === item.name){
+        toast('같은 조합이 이미 비교함에 있다');
+        return;
+      }
+    }
+
+    state.board.push(item);
+    saveBoard(); renderBoard();
+    toast((item.name || '새 조합') + ' · ' + item.nights + '박 담았다 (' + state.board.length + '/' + BOARD_MAX + ')');
+  }
+
+  function removeFromBoard(id){
+    var next = [];
+    for (var i = 0; i < state.board.length; i++){
+      if (state.board[i].id !== id) next.push(state.board[i]);
+    }
+    state.board = next;
+    saveBoard(); renderBoard();
+    toast('비교함에서 뺐다');
+  }
+
+  function clearBoard(){
+    if (!state.board.length) return;
+    state.board = [];
+    saveBoard(); renderBoard();
+    toast('비교함을 비웠다');
+  }
+
+  function buildSummaryText(){
+    var r = currentResult();
+    var name = (el.resortName.value || '').trim();
+    var L = [];
+    L.push('[힐튼 포인트 숙박 계산]');
+    if (name) L.push('· 리조트 ' + name);
+    L.push('· 숙박 ' + r.nights + '박' + (r.freeNights ? ' (4+1 적용 · ' + r.paidNights + '박 결제, 무료 ' + r.freeNights + '박)' : ''));
+    L.push('· 1박 포인트 ' + pts(r.pointsPerNight) + ' → 필요 포인트 ' + pts(r.pointsNeeded));
+    L.push('· 현금 요금 ' + won(r.cashKRW) + ' (세금 포함, 1박 평균 ' + won(r.cashPerNight) + ')');
+    L.push('· 포인트 숙박 원가 ' + won(r.pointsCostKRW) + ' (1P ' + nf0.format(r.pointCost) + '원)');
+    if (r.netSaving != null){
+      L.push('· 순 절감 ' + won(r.netSaving) + ' (' + pct(r.savingRate) + ')');
+    }
+    if (r.valuePerPoint != null){
+      L.push('· 포인트 가치 1P = ' + nf1.format(r.valuePerPoint) + '원 (내 단가 대비 ' + multipleText(r.multiple) + ')');
+    }
+    if (state.ownedPoints > 0 && r.hasPoints){
+      var gap = pointsGap(r.pointsNeeded, state.ownedPoints);
+      var usdRate = rateOf('USD');
+      L.push('· 보유 포인트 ' + pts(state.ownedPoints) + ' → 부족분 ' + pts(gap) +
+        ' (100% 보너스 매수 ' + won(bonusPurchaseKRW(gap, usdRate)) + ')');
+    }
+    L.push('');
+    L.push('Local FullFillment (LFF) · 힐튼 포인트 숙박 계산기');
+    L.push('https://blog.naver.com/fullfill_ment');
+    return L.join('\n');
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ── 이벤트 ── */
+  el.nights.addEventListener('input', function(){
+    var n = parseInputValue(el.nights.value);
+    if (n == null) return;
+    state.nights = clampInt(n, 1, 14);
+    render(); saveState();
+  });
+  el.nights.addEventListener('blur', function(){
+    el.nights.value = String(state.nights);
+  });
+  el.nightsMinus.addEventListener('click', function(){
+    state.nights = clampInt(state.nights - 1, 1, 14);
+    el.nights.value = String(state.nights);
+    render(); saveState();
+  });
+  el.nightsPlus.addEventListener('click', function(){
+    state.nights = clampInt(state.nights + 1, 1, 14);
+    el.nights.value = String(state.nights);
+    render(); saveState();
+  });
+  el.fpo.addEventListener('change', function(){
+    state.fourPlusOne = el.fpo.checked;
+    render(); saveState();
+  });
+
+  el.currencyGroup.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.cur') : null;
+    if (!b) return;
+    var code = b.getAttribute('data-code');
+    if (!code || code === state.currency) return;
+    var amt = cashAmount();
+    if (amt != null){
+      var krw = amt * rateOf(state.currency);
+      var next = krw / rateOf(code);
+      el.cash.value = formatInputValue(next, code);
+    }
+    state.currency = code;
+    renderCurrency(); render(); saveState();
+  });
+
+  el.modeGroup.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b) return;
+    state.mode = b.getAttribute('data-mode') === 'perNight' ? 'perNight' : 'total';
+    renderMode();
+    el.cash.value = formatInputValue(cashAmount(), state.currency);
+    render(); saveState();
+  });
+
+  el.cash.addEventListener('input', function(){ render(); });
+  el.cash.addEventListener('blur', function(){
+    var amt = cashAmount();
+    el.cash.value = amt == null ? '' : formatInputValue(amt, state.currency);
+    render(); saveState();
+  });
+  el.cashClear.addEventListener('click', function(){
+    el.cash.value = '';
+    render();
+  });
+
+  el.points.addEventListener('input', function(){
+    state.pointsPerNight = parseInputValue(el.points.value) || 0;
+    clearPreset();
+    render();
+  });
+  el.points.addEventListener('blur', function(){
+    el.points.value = state.pointsPerNight > 0 ? formatInputValue(state.pointsPerNight, 'KRW') : '';
+    render();
+  });
+
+  el.pointCost.addEventListener('input', function(){
+    var v = parseInputValue(el.pointCost.value);
+    state.pointCost = v == null ? 0 : v;
+    renderCostQuick(); render();
+  });
+  el.pointCost.addEventListener('blur', function(){
+    el.pointCost.value = formatInputValue(state.pointCost, 'KRW');
+    renderCostQuick(); render(); saveState();
+  });
+  el.costQuick.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b) return;
+    state.pointCost = Number(b.getAttribute('data-cost'));
+    el.pointCost.value = String(state.pointCost);
+    renderCostQuick(); render(); saveState();
+  });
+
+  var presetChips = Array.prototype.slice.call(document.querySelectorAll('[data-preset]'));
+  function clearPreset(){
+    presetChips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+  }
+  presetChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var p = Number(chip.getAttribute('data-points'));
+      var nm = chip.getAttribute('data-name') || '';
+      state.pointsPerNight = p;
+      state.nights = 5;
+      el.points.value = formatInputValue(p, 'KRW');
+      el.nights.value = '5';
+      if (nm){
+        state.resort = nm;
+        el.resortName.value = nm;
+      }
+      clearPreset();
+      chip.setAttribute('aria-pressed', 'true');
+      render(); saveState();
+      toast(chip.textContent.replace(/[\d,]+P$/, '').trim() + ' 1박 ' + nf0.format(p) + 'P · 5박으로 맞췄다. 현금 요금을 넣어보자.');
+    });
+  });
+
+  /* ── 리조트 이름 · 보유 포인트 · 박수 빠른 선택 ── */
+  el.resortName.addEventListener('input', function(){
+    state.resort = el.resortName.value.slice(0, 40);
+  });
+  el.resortName.addEventListener('blur', function(){
+    state.resort = (el.resortName.value || '').trim().slice(0, 40);
+    el.resortName.value = state.resort;
+    saveState();
+  });
+
+  el.owned.addEventListener('input', function(){
+    var v = parseInputValue(el.owned.value);
+    state.ownedPoints = (v == null) ? 0 : v;
+    render();
+  });
+  el.owned.addEventListener('blur', function(){
+    el.owned.value = state.ownedPoints > 0 ? formatInputValue(state.ownedPoints, 'KRW') : '';
+    render(); saveState();
+  });
+
+  el.nightQuick.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-nights]') : null;
+    if (!b) return;
+    state.nights = clampInt(b.getAttribute('data-nights'), 1, 14);
+    el.nights.value = String(state.nights);
+    render(); saveState();
+  });
+
+  el.addBtn.addEventListener('click', addToBoard);
+  el.boardList.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.cmp-del') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (id) removeFromBoard(id);
+  });
+  el.boardClear.addEventListener('click', clearBoard);
+
+  el.copyBtn.addEventListener('click', function(){
+    copyText(buildSummaryText()).then(function(ok){
+      toast(ok ? '계산 결과를 복사했다' : '복사가 막혔다. 화면의 숫자를 직접 적어 달라.');
+    });
+  });
+
+  el.fxReset.addEventListener('click', function(){
+    state.manualCodes = {};
+    state.fxSource = 'loading';
+    CURRENCIES.forEach(function(c){ state.rates[c.code] = c.rate; });
+    renderRateInputs(); renderFxStatus(); renderFxRates(); render();
+    loadFx();
+  });
+
+  /* ── 환율 조회 ── */
+  function loadFx(){
+    if (typeof fetch !== 'function'){ state.fxSource = 'fallback'; renderFxStatus(); return; }
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = window.setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
+    fetch(FX_ENDPOINT, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        if (!data || data.result !== 'success' || !data.rates) throw new Error('bad payload');
+        for (var i = 0; i < CURRENCIES.length; i++){
+          var c = CURRENCIES[i];
+          if (c.code === 'KRW') continue;
+          if (state.manualCodes[c.code]) continue;
+          var v = data.rates[c.code];
+          if (typeof v === 'number' && v > 0) state.rates[c.code] = 1 / v;
+        }
+        if (data.time_last_update_utc){
+          var d = new Date(data.time_last_update_utc);
+          if (!isNaN(d.getTime())) state.fxUpdatedAt = d;
+        }
+        if (Object.keys(state.manualCodes).length === 0) state.fxSource = 'live';
+        renderFxStatus(); renderFxRates(); renderRateInputs(); render();
+      })
+      .catch(function(){
+        if (state.fxSource !== 'manual') state.fxSource = 'fallback';
+        renderFxStatus(); render();
+      })
+      .then(function(){ window.clearTimeout(timer); });
+  }
+
+  /* ── 초기화 ── */
+  el.nights.value = String(state.nights);
+  el.fpo.checked = state.fourPlusOne;
+  el.pointCost.value = formatInputValue(state.pointCost, 'KRW');
+  el.resortName.value = state.resort;
+  el.owned.value = state.ownedPoints > 0 ? formatInputValue(state.ownedPoints, 'KRW') : '';
+  renderCurrency(); renderMode(); renderCostQuick(); renderFxStatus(); renderFxRates(); renderRateInputs();
+  renderBoard();
+  render();
+  loadFx();
+})();
+</script>
+</body>
+</html>
