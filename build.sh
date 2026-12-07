@@ -6,11 +6,15 @@ set -euo pipefail
 OLD_URL="https://s05o.github.io/hilton-points-calculator/"
 SITE_URL="${SITE_URL:-$OLD_URL}"
 rm -rf dist && mkdir -p dist
-sed "s#${OLD_URL}#${SITE_URL}#g" index.html > dist/src.html
-npx --yes html-minifier-terser@7.2.0 \
-  --collapse-whitespace --remove-comments --minify-css true \
-  --minify-js true \
-  -o dist/index.html dist/src.html
-rm dist/src.html
+minify() {  # $1 = 원본, $2 = 출력
+  mkdir -p "$(dirname "$2")"
+  sed "s#${OLD_URL}#${SITE_URL}#g" "$1" > "$2.src"
+  npx --yes html-minifier-terser@7.2.0 \
+    --collapse-whitespace --remove-comments --minify-css true \
+    --minify-js true -o "$2" "$2.src"
+  rm "$2.src"
+}
+minify index.html dist/index.html
+minify v2/index.html dist/v2/index.html
 cp og.png _headers dist/
 echo "built: $(wc -c < dist/index.html) bytes"
