@@ -90,6 +90,13 @@
   .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   .segs{display:flex;gap:8px;flex-wrap:wrap}
 
+  .mine{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--paper-2)}
+  .mine.on{display:block}
+  .mlabel{display:block;font-size:13px;font-weight:650;margin:2px 0 6px}
+  .mine .field{height:48px;margin-bottom:10px}
+  .mine .field input{font-size:17px}
+  .mine-out{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+  .mine-out b{color:var(--ink)}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
   .chips button{appearance:none;border:1px solid var(--line);background:var(--paper-2);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
   .chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper-3);border-color:var(--ink)}
@@ -203,6 +210,13 @@
   <section class="step" aria-labelledby="h3">
     <div class="step-h"><span class="num">03</span><h2 id="h3">포인트는 얼마에 사나요?</h2></div>
     <div class="costs" id="costs" role="group" aria-label="포인트 매수 방법"></div>
+    <div class="mine" id="mine-wrap">
+      <label class="mlabel" for="paid-won">결제한 금액</label>
+      <div class="field"><input id="paid-won" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,340,000" aria-label="결제한 금액"><span class="sfx">원</span></div>
+      <label class="mlabel" for="paid-pts">받은 포인트 (보너스 포함)</label>
+      <div class="field"><input id="paid-pts" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 220,000" aria-label="받은 포인트"><span class="sfx">P</span></div>
+      <p class="mine-out" id="mine-out">카드 명세서 금액과 힐튼 계정에 들어온 포인트를 넣으면 1P 가격을 계산한다.</p>
+    </div>
     <p class="note" id="cost-note"></p>
   </section>
 
@@ -275,10 +289,11 @@
   var COSTS = [
     { id:'sale120', label:'120% 세일', sub:'120% 보너스', usd:0.0045 },
     { id:'sale100', label:'100% 세일', sub:'100% 보너스', usd:0.005 },
-    { id:'full',    label:'정가',      sub:'보너스 없음', usd:0.01 }
+    { id:'full',    label:'정가',      sub:'보너스 없음', usd:0.01 },
+    { id:'mine',    label:'내가 산 가격', sub:'직접 입력',  usd:null }
   ];
   var FX_ENDPOINT = 'https://open.er-api.com/v6/latest/KRW';
-  var DEF = { resort:'conrad', customPts:0, nights:5, fpo:true, cost:'sale120', cur:'KRW', mode:'total', cash:0 };
+  var DEF = { resort:'conrad', customPts:0, nights:5, fpo:true, cost:'sale120', paidWon:0, paidPts:0, cur:'KRW', mode:'total', cash:0 };
   var st = Object.assign({ usd:1340, fxLive:false, fxWhen:'' }, DEF);
 
   var $ = function(id){ return document.getElementById(id); };
@@ -294,6 +309,8 @@
     return s + nf.format(Math.round(a)) + '원';
   }
   function costOf(id){ return COSTS.filter(function(x){return x.id===id;})[0]; }
+  function mineCpp(){ return (st.paidWon > 0 && st.paidPts > 0) ? st.paidWon / st.paidPts : 0; }
+  function cppOf(c){ return c.id === 'mine' ? mineCpp() : c.usd * st.usd; }
   function ptsPerNight(){
     if (st.resort === 'custom') return st.customPts;
     return RESORTS.filter(function(r){return r.id===st.resort;})[0].pts;
@@ -306,11 +323,12 @@
     var paid = n - free;
     var need = ppn * paid;
     var c = costOf(st.cost);
-    var cpp = c.usd * st.usd;
+    var cpp = cppOf(c);
     var ptWon = need * cpp;                    // 필요한 포인트를 사는 값
     var cash = st.cash * (st.cur === 'USD' ? st.usd : 1) * (st.mode === 'night' ? n : 1);
-    var r = { ppn:ppn, n:n, free:free, paid:paid, need:need, cost:c, cpp:cpp, ptWon:ptWon, cash:cash };
-    if (cash > 0 && need > 0){
+    var r = { ppn:ppn, n:n, free:free, paid:paid, need:need, cost:c, cpp:cpp, ptWon:ptWon, cash:cash,
+              waiting: c.id === 'mine' && !cpp };
+    if (cash > 0 && need > 0 && !r.waiting){
       r.save = cash - ptWon;
       r.rate = r.save / cash;
       r.vpp = cash / need;                      // 이번 숙박에서 1P의 현금 가치
@@ -332,8 +350,14 @@
     each('#costs .cost', function(b){
       var c = costOf(b.dataset.id);
       b.setAttribute('aria-pressed', c.id === st.cost ? 'true':'false');
-      b.querySelector('span').textContent = '1P ' + nf1.format(c.usd*st.usd) + '원';
+      var v = cppOf(c);
+      b.querySelector('span').textContent = (c.id === 'mine' && !v) ? '금액 입력' : '1P ' + nf1.format(v) + '원';
     });
+    $('mine-wrap').classList.toggle('on', st.cost === 'mine');
+    var mc = mineCpp();
+    $('mine-out').innerHTML = mc
+      ? '→ 1P <b>' + nf1.format(mc) + '원</b>' + (st.usd ? ' (약 ' + (mc / st.usd * 100).toFixed(2) + '센트)' : '')
+      : '카드 명세서 금액과 힐튼 계정에 들어온 포인트를 넣으면 1P 가격을 계산한다.';
     $('cost-note').textContent = '힐튼은 1P를 정가 1센트에 팔고, 몇 달마다 100~120% 보너스 세일을 한다. 1달러 ' + nf.format(st.usd) + '원 기준.';
     each('[data-cur]', function(b){ b.setAttribute('aria-pressed', b.dataset.cur===st.cur?'true':'false'); });
     each('[data-mode]', function(b){ b.setAttribute('aria-pressed', b.dataset.mode===st.mode?'true':'false'); });
@@ -353,6 +377,13 @@
       v.textContent = '입력 대기'; $('big').textContent = '-';
       $('sub').textContent = '1박 포인트를 입력하면 바로 계산된다.';
       $('breakdown').innerHTML = ''; $('bars').hidden = true; $('facts').innerHTML = ''; $('hint').innerHTML = '';
+      dock('포인트로 가면', '-'); return;
+    }
+    if (r.waiting){
+      v.textContent = '입력 대기'; $('big').textContent = '-';
+      $('sub').textContent = '03에 결제한 금액과 받은 포인트를 넣으면 바로 계산된다.';
+      $('breakdown').innerHTML = li('필요 포인트', nf.format(r.ppn) + 'P × ' + r.paid + '박', nf.format(r.need) + 'P');
+      $('bars').hidden = true; $('facts').innerHTML = ''; $('hint').innerHTML = '';
       dock('포인트로 가면', '-'); return;
     }
     v.textContent = '포인트로 가면';
@@ -396,6 +427,7 @@
     p.set('r', st.resort); if (st.resort==='custom' && st.customPts) p.set('p', st.customPts);
     p.set('n', st.nights); if (!st.fpo) p.set('f','0');
     p.set('c', st.cost);
+    if (st.cost === 'mine'){ if (st.paidWon) p.set('pw', st.paidWon); if (st.paidPts) p.set('pp', st.paidPts); }
     if (st.cash){ p.set('cash', st.cash); p.set('cur', st.cur); p.set('m', st.mode); }
     try { history.replaceState(null, '', '?' + p.toString()); } catch(e){}
   }
@@ -406,6 +438,8 @@
     if (p.has('n')) st.nights = Math.min(14, Math.max(1, Math.round(num(p.get('n'))) || 5));
     if (p.get('f') === '0') st.fpo = false;
     if (p.has('c') && costOf(p.get('c'))) st.cost = p.get('c');
+    if (p.has('pw')) st.paidWon = num(p.get('pw'));
+    if (p.has('pp')) st.paidPts = num(p.get('pp'));
     if (p.has('cash')) st.cash = num(p.get('cash'));
     if (p.get('cur') === 'USD') st.cur = 'USD';
     if (p.get('m') === 'night') st.mode = 'night';
@@ -423,6 +457,8 @@
   function fillInputs(){
     $('cash').value = st.cash ? (st.cur==='USD' ? String(st.cash).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : nf.format(st.cash)) : '';
     $('custom-pts').value = st.customPts ? nf.format(st.customPts) : '';
+    $('paid-won').value = st.paidWon ? nf.format(st.paidWon) : '';
+    $('paid-pts').value = st.paidPts ? nf.format(st.paidPts) : '';
   }
 
   function build(){
@@ -432,7 +468,6 @@
     $('costs').innerHTML = COSTS.map(function(c){
       return '<button type="button" class="cost" data-id="'+c.id+'"><b>'+c.label+'</b><span></span></button>';
     }).join('');
-    $('costs').style.gridTemplateColumns = '1fr 1fr 1fr';
 
     $('resorts').addEventListener('click', function(e){
       var b = e.target.closest('.resort'); if (!b) return;
@@ -441,6 +476,7 @@
     });
     $('costs').addEventListener('click', function(e){
       var b = e.target.closest('.cost'); if (!b) return; st.cost = b.dataset.id; render();
+      if (st.cost === 'mine' && !st.paidWon) $('paid-won').focus();
     });
     $('n-minus').onclick = function(){ if (st.nights>1){ st.nights--; render(); } };
     $('n-plus').onclick  = function(){ if (st.nights<14){ st.nights++; render(); } };
@@ -448,6 +484,8 @@
     each('[data-cur]', function(b){ b.onclick = function(){ st.cur = b.dataset.cur; st.cash = 0; fillInputs(); render(); }; });
     each('[data-mode]', function(b){ b.onclick = function(){ st.mode = b.dataset.mode; render(); }; });
     $('custom-pts').oninput = function(){ st.customPts = fmtInput(this, false); render(); };
+    $('paid-won').oninput = function(){ st.paidWon = fmtInput(this, false); render(); };
+    $('paid-pts').oninput = function(){ st.paidPts = fmtInput(this, false); render(); };
     $('cash').oninput = function(){ st.cash = fmtInput(this, st.cur === 'USD'); render(); };
     $('reset').onclick = function(){
       Object.assign(st, DEF); fillInputs(); render(); window.scrollTo({ top:0, behavior:'smooth' });
